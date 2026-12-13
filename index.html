@@ -851,7 +851,7 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   // ===== CONFIG =====
   const DURATION_MS = 10000;  // tahan di jalur selama ini untuk menang
   const COUNTDOWN_S = 3;
-  const SPEED       = 2.6;    // kecepatan geser gelombang (px per frame)
+  const SPEED       = 160;    // kecepatan geser gelombang (px per detik, sama di 60/144 Hz)
   const THICK       = 92;     // tebal jalur
   const DOT_R       = 7;
   const DOT_X       = W * 0.43;
@@ -889,13 +889,17 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     }, 1000);
   }
 
+  let lastT = performance.now();
   function update() {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
     if (state === 'count' || state === 'play') {
-      dotY += (targetY - dotY) * 0.35;
+      dotY += (targetY - dotY) * (1 - Math.pow(0.65, dt * 60));
       dotY = Math.max(0, Math.min(H, dotY));
     }
     if (state !== 'play') return;
-    off += SPEED;
+    off += SPEED * dt;
     elapsed = performance.now() - startAt;
     if (Math.abs(dotY - center(DOT_X)) > THICK / 2 - DOT_R) {
       state = 'fail';
