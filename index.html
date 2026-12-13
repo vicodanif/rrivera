@@ -53,10 +53,10 @@
   }
 
   /* header bar */
-  .bar { display:flex; justify-content:space-between; align-items:center; height:48px; margin:10px auto 0; padding:0 1rem; width:min(100% - 1.5rem,1220px); }
-  .brand { display:flex; align-items:center; gap:1rem; }
+  .bar { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:space-between; align-items:center; min-height:48px; margin:10px auto 0; padding:0 1rem; width:min(100% - 1.5rem,1220px); }
+  .brand { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
   .home { font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:1.2rem; letter-spacing:.12em; color:var(--text); text-decoration:none; }
-  .tabs { display:flex; gap:.4rem; }
+  .tabs { display:flex; flex-wrap:wrap; gap:.4rem; }
   .tab { appearance:none; border:1px solid var(--border-strong); background:var(--surface); color:var(--muted); border-radius:var(--r-2); padding:.4rem .8rem; font:inherit; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
   .tab.on { color:var(--text); border-color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent); }
   .navbtn { appearance:none; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:var(--r-2); padding:.45rem .8rem; font:inherit; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; }
@@ -114,17 +114,6 @@
   #game-ms .n7 { color:#eceef2; } #game-ms .n8 { color:#a6afbb; }
   #game-ms .msg { text-align:center; min-height:1.4em; margin-top:12px; color:var(--muted); }
 
-  /* ===== Flappy (tema kuning, kanvas di tengah) ===== */
-  body[data-theme="fb"] {
-    --accent: #ffd166;
-    --accent-line: rgba(255,209,102,0.34);
-    background-image:
-      radial-gradient(900px 520px at 50% -10%, rgba(255,209,102,0.08), transparent 62%),
-      linear-gradient(180deg, #0c1320 0%, #06070a 60%, #05060a 100%);
-  }
-  #game-fb .fb-wrap { display:flex; justify-content:center; padding:1.5rem 1rem; }
-  #fbCanvas { border:1px solid var(--border-strong); border-radius:12px; max-width:100%; height:auto; box-shadow:0 22px 50px -24px rgba(0,0,0,1); }
-
   /* ===== Break Safe (tema cyan, jalur gelombang) ===== */
   body[data-theme="bs"] {
     --accent: #38e8e0;
@@ -146,7 +135,6 @@
       <nav class="tabs">
         <button class="tab on" data-game="cc" type="button">Color Memory</button>
         <button class="tab" data-game="ms" type="button">Minesweeper</button>
-        <button class="tab" data-game="fb" type="button">Flappy</button>
         <button class="tab" data-game="bs" type="button">Break Safe</button>
       </nav>
     </div>
@@ -214,13 +202,6 @@
     </div>
   </div>
 
-  <!-- ===== Flappy ===== -->
-  <div id="game-fb" hidden>
-    <div class="fb-wrap">
-      <canvas id="fbCanvas" width="400" height="600"></canvas>
-    </div>
-  </div>
-
   <!-- ===== Break Safe ===== -->
   <div id="game-bs" hidden>
     <div class="bs-wrap">
@@ -239,7 +220,6 @@ function showGame(id) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.game === id));
   document.getElementById('game-cc').hidden = id !== 'cc';
   document.getElementById('game-ms').hidden = id !== 'ms';
-  document.getElementById('game-fb').hidden = id !== 'fb';
   document.getElementById('game-bs').hidden = id !== 'bs';
 }
 document.querySelectorAll('.tab').forEach(t =>
@@ -692,154 +672,6 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   document.getElementById('restart').addEventListener('click', init);
   RESTART.ms = init;
   init();
-})();
-
-// ===== Flappy =====
-(function () {
-  const canvas = document.getElementById('fbCanvas');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-
-  // ===== CONFIG =====
-  const GRAVITY  = 0.45;  // percepatan jatuh
-  const FLAP     = -8.2;  // kekuatan lompat
-  const PIPE_W   = 70;
-  const GAP      = 170;   // celah antar pipa
-  const PIPE_GAP = 260;   // jarak horizontal antar pipa
-  const SPEED    = 3;     // kecepatan gerak pipa
-  const BIRD_R   = 16;
-  // ==================
-
-  let bird, pipes, score, best = 0, state, frame;
-
-  function reset() {
-    bird = { x: W * 0.25, y: H / 2, vy: 0 };
-    targetY = H / 2;
-    pipes = [];
-    score = 0;
-    frame = 0;
-    state = 'ready';
-  }
-
-  // burung mengikuti posisi vertikal mouse
-  let targetY = H / 2;
-  function setTarget(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    targetY = (clientY - rect.top) * (H / rect.height);
-    if (state === 'ready') state = 'play';
-  }
-  function restartIfOver() {
-    if (state === 'over') reset();
-  }
-
-  function newPipe(x) {
-    const minTop = 60;
-    const maxTop = H - GAP - 60;
-    return { x, top: minTop + Math.random() * (maxTop - minTop), passed: false };
-  }
-
-  function die() {
-    state = 'over';
-    if (score > best) best = score;
-  }
-
-  function update() {
-    if (state !== 'play') return;
-    frame++;
-    const prevY = bird.y;
-    bird.y += (targetY - bird.y) * 0.25;
-    bird.vy = bird.y - prevY;
-
-    if (pipes.length === 0 || pipes[pipes.length - 1].x < W - PIPE_GAP) {
-      pipes.push(newPipe(W + 20));
-    }
-    pipes.forEach(p => { p.x -= SPEED; });
-    pipes = pipes.filter(p => p.x + PIPE_W > -10);
-
-    for (const p of pipes) {
-      if (!p.passed && p.x + PIPE_W < bird.x - BIRD_R) {
-        p.passed = true;
-        score++;
-      }
-      const inX = bird.x + BIRD_R > p.x && bird.x - BIRD_R < p.x + PIPE_W;
-      const inTop = bird.y - BIRD_R < p.top;
-      const inBottom = bird.y + BIRD_R > p.top + GAP;
-      if (inX && (inTop || inBottom)) die();
-    }
-    if (bird.y + BIRD_R > H || bird.y - BIRD_R < 0) die();
-  }
-
-  function draw() {
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#0c1320');
-    g.addColorStop(1, '#06070a');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    for (const p of pipes) {
-      ctx.fillStyle = '#6fd6c4';
-      ctx.fillRect(p.x, 0, PIPE_W, p.top);
-      ctx.fillRect(p.x, p.top + GAP, PIPE_W, H - p.top - GAP);
-      ctx.fillStyle = '#4fb3a2';
-      ctx.fillRect(p.x - 4, p.top - 22, PIPE_W + 8, 22);
-      ctx.fillRect(p.x - 4, p.top + GAP, PIPE_W + 8, 22);
-    }
-
-    const tilt = Math.max(-0.5, Math.min(1.2, bird.vy * 0.07));
-    ctx.save();
-    ctx.translate(bird.x, bird.y);
-    ctx.rotate(tilt);
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath(); ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#eceef2';
-    ctx.beginPath(); ctx.arc(6, -5, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#06070a';
-    ctx.beginPath(); ctx.arc(7, -5, 2.5, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#eceef2';
-    ctx.font = 'bold 48px system-ui, sans-serif';
-    ctx.fillText(score, W / 2, 70);
-
-    ctx.font = '18px system-ui, sans-serif';
-    ctx.fillStyle = '#a6afbb';
-    if (state === 'ready') {
-      ctx.fillText('Gerakkan mouse untuk mulai', W / 2, H / 2 + 80);
-    } else if (state === 'over') {
-      ctx.fillStyle = '#e8837d';
-      ctx.font = 'bold 36px system-ui, sans-serif';
-      ctx.fillText('GAME OVER', W / 2, H / 2 - 20);
-      ctx.fillStyle = '#a6afbb';
-      ctx.font = '18px system-ui, sans-serif';
-      ctx.fillText(`Skor ${score}  |  Terbaik ${best}`, W / 2, H / 2 + 14);
-      ctx.fillText('Klik untuk main lagi', W / 2, H / 2 + 50);
-    }
-  }
-
-  function loop() {
-    update();
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  canvas.addEventListener('mousemove', e => setTarget(e.clientX, e.clientY));
-  canvas.addEventListener('mousedown', restartIfOver);
-  canvas.addEventListener('touchstart', e => {
-    e.preventDefault();
-    restartIfOver();
-    const t = e.touches[0];
-    setTarget(t.clientX, t.clientY);
-  }, { passive: false });
-  canvas.addEventListener('touchmove', e => {
-    e.preventDefault();
-    const t = e.touches[0];
-    setTarget(t.clientX, t.clientY);
-  }, { passive: false });
-
-  RESTART.fb = reset;
-  reset();
-  loop();
 })();
 
 // ===== Break Safe: jaga titik tetap di dalam jalur gelombang pakai mouse =====
