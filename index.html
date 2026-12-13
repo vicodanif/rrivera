@@ -694,15 +694,21 @@ document.getElementById('globalRestart').addEventListener('click', () => {
 
   function reset() {
     bird = { x: W * 0.25, y: H / 2, vy: 0 };
+    targetY = H / 2;
     pipes = [];
     score = 0;
     frame = 0;
     state = 'ready';
   }
 
-  function flap() {
+  // burung mengikuti posisi vertikal mouse
+  let targetY = H / 2;
+  function setTarget(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    targetY = (clientY - rect.top) * (H / rect.height);
     if (state === 'ready') state = 'play';
-    if (state === 'play') bird.vy = FLAP;
+  }
+  function restartIfOver() {
     if (state === 'over') reset();
   }
 
@@ -720,8 +726,9 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   function update() {
     if (state !== 'play') return;
     frame++;
-    bird.vy += GRAVITY;
-    bird.y += bird.vy;
+    const prevY = bird.y;
+    bird.y += (targetY - bird.y) * 0.25;
+    bird.vy = bird.y - prevY;
 
     if (pipes.length === 0 || pipes[pipes.length - 1].x < W - PIPE_GAP) {
       pipes.push(newPipe(W + 20));
@@ -778,7 +785,7 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     ctx.font = '18px system-ui, sans-serif';
     ctx.fillStyle = '#a6afbb';
     if (state === 'ready') {
-      ctx.fillText('Tekan SPACE / klik untuk mulai', W / 2, H / 2 + 80);
+      ctx.fillText('Gerakkan mouse untuk mulai', W / 2, H / 2 + 80);
     } else if (state === 'over') {
       ctx.fillStyle = '#e8837d';
       ctx.font = 'bold 36px system-ui, sans-serif';
@@ -786,7 +793,7 @@ document.getElementById('globalRestart').addEventListener('click', () => {
       ctx.fillStyle = '#a6afbb';
       ctx.font = '18px system-ui, sans-serif';
       ctx.fillText(`Skor ${score}  |  Terbaik ${best}`, W / 2, H / 2 + 14);
-      ctx.fillText('Tekan SPACE / klik untuk main lagi', W / 2, H / 2 + 50);
+      ctx.fillText('Klik untuk main lagi', W / 2, H / 2 + 50);
     }
   }
 
@@ -796,12 +803,19 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     requestAnimationFrame(loop);
   }
 
-  window.addEventListener('keydown', e => {
-    if (currentGame !== 'fb') return;
-    if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); flap(); }
-  });
-  canvas.addEventListener('mousedown', flap);
-  canvas.addEventListener('touchstart', e => { e.preventDefault(); flap(); }, { passive: false });
+  canvas.addEventListener('mousemove', e => setTarget(e.clientX, e.clientY));
+  canvas.addEventListener('mousedown', restartIfOver);
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    restartIfOver();
+    const t = e.touches[0];
+    setTarget(t.clientX, t.clientY);
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    setTarget(t.clientX, t.clientY);
+  }, { passive: false });
 
   RESTART.fb = reset;
   reset();
