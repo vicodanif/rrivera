@@ -125,6 +125,17 @@
   #game-fb .fb-wrap { display:flex; justify-content:center; padding:1.5rem 1rem; }
   #fbCanvas { border:1px solid var(--border-strong); border-radius:12px; max-width:100%; height:auto; box-shadow:0 22px 50px -24px rgba(0,0,0,1); }
 
+  /* ===== Break Safe (tema cyan, jalur gelombang) ===== */
+  body[data-theme="bs"] {
+    --accent: #38e8e0;
+    --accent-line: rgba(56,232,224,0.34);
+    background-image:
+      radial-gradient(900px 520px at 50% -10%, rgba(56,232,224,0.07), transparent 62%),
+      linear-gradient(180deg, #071216 0%, #05080a 60%, #04060a 100%);
+  }
+  #game-bs .bs-wrap { display:flex; justify-content:center; padding:1.5rem 1rem; }
+  #bsCanvas { border:1px solid var(--border-strong); border-radius:12px; max-width:100%; height:auto; box-shadow:0 22px 50px -24px rgba(0,0,0,1); cursor:crosshair; }
+
   @media (max-width: 960px) { .main { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -136,6 +147,7 @@
         <button class="tab on" data-game="cc" type="button">Color Memory</button>
         <button class="tab" data-game="ms" type="button">Minesweeper</button>
         <button class="tab" data-game="fb" type="button">Flappy</button>
+        <button class="tab" data-game="bs" type="button">Break Safe</button>
       </nav>
     </div>
     <button id="globalRestart" class="navbtn" type="button">
@@ -209,6 +221,13 @@
     </div>
   </div>
 
+  <!-- ===== Break Safe ===== -->
+  <div id="game-bs" hidden>
+    <div class="bs-wrap">
+      <canvas id="bsCanvas" width="800" height="450"></canvas>
+    </div>
+  </div>
+
 <script>
 // ===== RRivera: pemilih game =====
 const RESTART = { cc: null, ms: null };
@@ -221,6 +240,7 @@ function showGame(id) {
   document.getElementById('game-cc').hidden = id !== 'cc';
   document.getElementById('game-ms').hidden = id !== 'ms';
   document.getElementById('game-fb').hidden = id !== 'fb';
+  document.getElementById('game-bs').hidden = id !== 'bs';
 }
 document.querySelectorAll('.tab').forEach(t =>
   t.addEventListener('click', () => showGame(t.dataset.game)));
@@ -818,6 +838,165 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   }, { passive: false });
 
   RESTART.fb = reset;
+  reset();
+  loop();
+})();
+
+// ===== Break Safe: jaga titik tetap di dalam jalur gelombang pakai mouse =====
+(function () {
+  const canvas = document.getElementById('bsCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // ===== CONFIG =====
+  const DURATION_MS = 10000;  // tahan di jalur selama ini untuk menang
+  const COUNTDOWN_S = 3;
+  const SPEED       = 2.6;    // kecepatan geser gelombang (px per frame)
+  const THICK       = 92;     // tebal jalur
+  const DOT_R       = 7;
+  const DOT_X       = W * 0.43;
+  // ==================
+
+  let state, off, dotY, targetY, startAt, elapsed, cdLeft, cdTimer, phase, amp;
+
+  // garis tengah jalur di posisi x
+  function center(x) {
+    const t = x + off;
+    return H / 2 + amp[0] * Math.sin(t * 0.009 + phase[0]) + amp[1] * Math.sin(t * 0.017 + phase[1]);
+  }
+
+  function reset() {
+    clearInterval(cdTimer);
+    off = 0;
+    elapsed = 0;
+    phase = [Math.random() * Math.PI * 2, Math.random() * Math.PI * 2];
+    amp = [H * 0.22, H * 0.09];
+    dotY = center(DOT_X);
+    targetY = dotY;
+    state = 'ready';
+  }
+
+  function start() {
+    state = 'count';
+    cdLeft = COUNTDOWN_S;
+    cdTimer = setInterval(() => {
+      cdLeft--;
+      if (cdLeft <= 0) {
+        clearInterval(cdTimer);
+        state = 'play';
+        startAt = performance.now();
+      }
+    }, 1000);
+  }
+
+  function update() {
+    if (state === 'count' || state === 'play') {
+      dotY += (targetY - dotY) * 0.35;
+      dotY = Math.max(0, Math.min(H, dotY));
+    }
+    if (state !== 'play') return;
+    off += SPEED;
+    elapsed = performance.now() - startAt;
+    if (Math.abs(dotY - center(DOT_X)) > THICK / 2 - DOT_R) {
+      state = 'fail';
+    } else if (elapsed >= DURATION_MS) {
+      state = 'win';
+    }
+  }
+
+  function draw() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0b1a1f');
+    g.addColorStop(1, '#05080a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // jalur
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, center(x) - THICK / 2);
+    for (let x = W; x >= 0; x -= 8) ctx.lineTo(x, center(x) + THICK / 2);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(20,110,120,0.45)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(111,214,196,0.25)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // titik
+    const failed = state === 'fail';
+    ctx.save();
+    ctx.shadowColor = failed ? '#ff4d4d' : '#38e8e0';
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = failed ? '#ff4d4d' : '#38e8e0';
+    ctx.beginPath();
+    ctx.arc(DOT_X, dotY, DOT_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // hitung mundur
+    if (state === 'count') {
+      ctx.fillStyle = '#38e8e0';
+      ctx.font = 'bold 96px "Barlow Condensed", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(cdLeft, DOT_X + 30, dotY + 34);
+    }
+
+    // progres
+    if (state === 'play' || state === 'win' || state === 'fail') {
+      const p = Math.min(1, elapsed / DURATION_MS);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(0, H - 6, W, 6);
+      ctx.fillStyle = failed ? '#ff4d4d' : '#38e8e0';
+      ctx.fillRect(0, H - 6, W * p, 6);
+    }
+
+    // pesan
+    ctx.textAlign = 'center';
+    if (state === 'ready') {
+      ctx.fillStyle = '#eceef2';
+      ctx.font = 'bold 22px system-ui, sans-serif';
+      ctx.fillText('Klik untuk mulai', W / 2, 60);
+      ctx.fillStyle = '#a6afbb';
+      ctx.font = '15px system-ui, sans-serif';
+      ctx.fillText('Jaga titik tetap di dalam jalur pakai mouse', W / 2, 86);
+    } else if (state === 'fail') {
+      ctx.fillStyle = '#ff4d4d';
+      ctx.font = 'bold 26px system-ui, sans-serif';
+      ctx.fillText('Failed to break the safe.', W / 2, 60);
+      ctx.fillStyle = '#a6afbb';
+      ctx.font = '15px system-ui, sans-serif';
+      ctx.fillText('Klik untuk coba lagi', W / 2, 86);
+    } else if (state === 'win') {
+      ctx.fillStyle = '#7fd8a4';
+      ctx.font = 'bold 26px system-ui, sans-serif';
+      ctx.fillText('Safe opened!', W / 2, 60);
+      ctx.fillStyle = '#a6afbb';
+      ctx.font = '15px system-ui, sans-serif';
+      ctx.fillText('Klik untuk main lagi', W / 2, 86);
+    }
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function setTarget(clientY) {
+    const rect = canvas.getBoundingClientRect();
+    targetY = (clientY - rect.top) * (H / rect.height);
+  }
+  function onPress() {
+    if (state === 'ready') start();
+    else if (state === 'fail' || state === 'win') { reset(); start(); }
+  }
+
+  canvas.addEventListener('mousemove', e => setTarget(e.clientY));
+  canvas.addEventListener('mousedown', e => { setTarget(e.clientY); onPress(); });
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); setTarget(e.touches[0].clientY); onPress(); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); setTarget(e.touches[0].clientY); }, { passive: false });
+
+  RESTART.bs = reset;
   reset();
   loop();
 })();
