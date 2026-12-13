@@ -681,9 +681,9 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   const W = canvas.width, H = canvas.height;
 
   // ===== CONFIG =====
-  const DURATION_MS  = 10000; // tahan di jalur selama ini untuk berhasil
+  const DURATION_MS  = 30000; // tahan di jalur selama ini untuk berhasil (30 detik)
   const COUNTDOWN_S  = 3;
-  const SPEED        = 150;   // kecepatan geser gelombang (px per detik)
+  const SPEED        = 450;   // kecepatan geser gelombang (px per detik), ~0,6 lebar layar per detik seperti video
   const THICK        = 94;    // tebal jalur (~21% tinggi, seperti video)
   const DOT_R        = 7;
   const DOT_X        = W * 0.426;
