@@ -114,6 +114,17 @@
   #game-ms .n7 { color:#eceef2; } #game-ms .n8 { color:#a6afbb; }
   #game-ms .msg { text-align:center; min-height:1.4em; margin-top:12px; color:var(--muted); }
 
+  /* ===== Flappy (tema kuning, kanvas di tengah) ===== */
+  body[data-theme="fb"] {
+    --accent: #ffd166;
+    --accent-line: rgba(255,209,102,0.34);
+    background-image:
+      radial-gradient(900px 520px at 50% -10%, rgba(255,209,102,0.08), transparent 62%),
+      linear-gradient(180deg, #0c1320 0%, #06070a 60%, #05060a 100%);
+  }
+  #game-fb .fb-wrap { display:flex; justify-content:center; padding:1.5rem 1rem; }
+  #fbCanvas { border:1px solid var(--border-strong); border-radius:12px; max-width:100%; height:auto; box-shadow:0 22px 50px -24px rgba(0,0,0,1); }
+
   @media (max-width: 960px) { .main { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -124,6 +135,7 @@
       <nav class="tabs">
         <button class="tab on" data-game="cc" type="button">Color Memory</button>
         <button class="tab" data-game="ms" type="button">Minesweeper</button>
+        <button class="tab" data-game="fb" type="button">Flappy</button>
       </nav>
     </div>
     <button id="globalRestart" class="navbtn" type="button">
@@ -190,6 +202,13 @@
     </div>
   </div>
 
+  <!-- ===== Flappy ===== -->
+  <div id="game-fb" hidden>
+    <div class="fb-wrap">
+      <canvas id="fbCanvas" width="400" height="600"></canvas>
+    </div>
+  </div>
+
 <script>
 // ===== RRivera: pemilih game =====
 const RESTART = { cc: null, ms: null };
@@ -201,6 +220,7 @@ function showGame(id) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.game === id));
   document.getElementById('game-cc').hidden = id !== 'cc';
   document.getElementById('game-ms').hidden = id !== 'ms';
+  document.getElementById('game-fb').hidden = id !== 'fb';
 }
 document.querySelectorAll('.tab').forEach(t =>
   t.addEventListener('click', () => showGame(t.dataset.game)));
@@ -652,6 +672,140 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   document.getElementById('restart').addEventListener('click', init);
   RESTART.ms = init;
   init();
+})();
+
+// ===== Flappy =====
+(function () {
+  const canvas = document.getElementById('fbCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // ===== CONFIG =====
+  const GRAVITY  = 0.45;  // percepatan jatuh
+  const FLAP     = -8.2;  // kekuatan lompat
+  const PIPE_W   = 70;
+  const GAP      = 170;   // celah antar pipa
+  const PIPE_GAP = 260;   // jarak horizontal antar pipa
+  const SPEED    = 3;     // kecepatan gerak pipa
+  const BIRD_R   = 16;
+  // ==================
+
+  let bird, pipes, score, best = 0, state, frame;
+
+  function reset() {
+    bird = { x: W * 0.25, y: H / 2, vy: 0 };
+    pipes = [];
+    score = 0;
+    frame = 0;
+    state = 'ready';
+  }
+
+  function flap() {
+    if (state === 'ready') state = 'play';
+    if (state === 'play') bird.vy = FLAP;
+    if (state === 'over') reset();
+  }
+
+  function newPipe(x) {
+    const minTop = 60;
+    const maxTop = H - GAP - 60;
+    return { x, top: minTop + Math.random() * (maxTop - minTop), passed: false };
+  }
+
+  function die() {
+    state = 'over';
+    if (score > best) best = score;
+  }
+
+  function update() {
+    if (state !== 'play') return;
+    frame++;
+    bird.vy += GRAVITY;
+    bird.y += bird.vy;
+
+    if (pipes.length === 0 || pipes[pipes.length - 1].x < W - PIPE_GAP) {
+      pipes.push(newPipe(W + 20));
+    }
+    pipes.forEach(p => { p.x -= SPEED; });
+    pipes = pipes.filter(p => p.x + PIPE_W > -10);
+
+    for (const p of pipes) {
+      if (!p.passed && p.x + PIPE_W < bird.x - BIRD_R) {
+        p.passed = true;
+        score++;
+      }
+      const inX = bird.x + BIRD_R > p.x && bird.x - BIRD_R < p.x + PIPE_W;
+      const inTop = bird.y - BIRD_R < p.top;
+      const inBottom = bird.y + BIRD_R > p.top + GAP;
+      if (inX && (inTop || inBottom)) die();
+    }
+    if (bird.y + BIRD_R > H || bird.y - BIRD_R < 0) die();
+  }
+
+  function draw() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0c1320');
+    g.addColorStop(1, '#06070a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    for (const p of pipes) {
+      ctx.fillStyle = '#6fd6c4';
+      ctx.fillRect(p.x, 0, PIPE_W, p.top);
+      ctx.fillRect(p.x, p.top + GAP, PIPE_W, H - p.top - GAP);
+      ctx.fillStyle = '#4fb3a2';
+      ctx.fillRect(p.x - 4, p.top - 22, PIPE_W + 8, 22);
+      ctx.fillRect(p.x - 4, p.top + GAP, PIPE_W + 8, 22);
+    }
+
+    const tilt = Math.max(-0.5, Math.min(1.2, bird.vy * 0.07));
+    ctx.save();
+    ctx.translate(bird.x, bird.y);
+    ctx.rotate(tilt);
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#eceef2';
+    ctx.beginPath(); ctx.arc(6, -5, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#06070a';
+    ctx.beginPath(); ctx.arc(7, -5, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#eceef2';
+    ctx.font = 'bold 48px system-ui, sans-serif';
+    ctx.fillText(score, W / 2, 70);
+
+    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillStyle = '#a6afbb';
+    if (state === 'ready') {
+      ctx.fillText('Tekan SPACE / klik untuk mulai', W / 2, H / 2 + 80);
+    } else if (state === 'over') {
+      ctx.fillStyle = '#e8837d';
+      ctx.font = 'bold 36px system-ui, sans-serif';
+      ctx.fillText('GAME OVER', W / 2, H / 2 - 20);
+      ctx.fillStyle = '#a6afbb';
+      ctx.font = '18px system-ui, sans-serif';
+      ctx.fillText(`Skor ${score}  |  Terbaik ${best}`, W / 2, H / 2 + 14);
+      ctx.fillText('Tekan SPACE / klik untuk main lagi', W / 2, H / 2 + 50);
+    }
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('keydown', e => {
+    if (currentGame !== 'fb') return;
+    if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); flap(); }
+  });
+  canvas.addEventListener('mousedown', flap);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); flap(); }, { passive: false });
+
+  RESTART.fb = reset;
+  reset();
+  loop();
 })();
 </script>
 </body>
