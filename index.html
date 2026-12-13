@@ -123,7 +123,7 @@
       linear-gradient(180deg, #071216 0%, #05080a 60%, #04060a 100%);
   }
   #game-bs .bs-wrap { display:flex; justify-content:center; padding:1.5rem 1rem; }
-  #bsCanvas { border:1px solid var(--border-strong); border-radius:12px; max-width:100%; height:auto; box-shadow:0 22px 50px -24px rgba(0,0,0,1); cursor:crosshair; }
+  #bsCanvas { border:1px solid var(--border-strong); border-radius:12px; max-width:100%; height:auto; box-shadow:0 22px 50px -24px rgba(0,0,0,1); cursor:pointer; }
 
   @media (max-width: 960px) { .main { grid-template-columns:1fr; } }
 </style>
@@ -674,41 +674,46 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   init();
 })();
 
-// ===== Break Safe: jaga titik tetap di dalam jalur gelombang pakai mouse =====
+// ===== Break Safe: ikut video — prompt, hitung mundur 3-2-1, jaga titik di jalur gelombang =====
 (function () {
   const canvas = document.getElementById('bsCanvas');
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
 
   // ===== CONFIG =====
-  const DURATION_MS = 10000;  // tahan di jalur selama ini untuk menang
-  const COUNTDOWN_S = 3;
-  const SPEED       = 160;    // kecepatan geser gelombang (px per detik, sama di 60/144 Hz)
-  const THICK       = 92;     // tebal jalur
-  const DOT_R       = 7;
-  const DOT_X       = W * 0.43;
+  const DURATION_MS  = 10000; // tahan di jalur selama ini untuk berhasil
+  const COUNTDOWN_S  = 3;
+  const SPEED        = 150;   // kecepatan geser gelombang (px per detik)
+  const THICK        = 94;    // tebal jalur (~21% tinggi, seperti video)
+  const DOT_R        = 7;
+  const DOT_X        = W * 0.426;
+  const FAIL_HOLD_MS = 1000;  // titik merah tampil sebentar sebelum jalur hilang
+  const BANNER_MS    = 3500;  // lama notifikasi pojok kanan atas
   // ==================
 
-  let state, off, dotY, targetY, startAt, elapsed, cdLeft, cdTimer, phase, amp;
+  let state, off, dotY, targetY, startAt, cdLeft, cdTimer, phase, amp, failAt, banner = null;
+  let lastT = performance.now();
 
-  // garis tengah jalur di posisi x
   function center(x) {
     const t = x + off;
-    return H / 2 + amp[0] * Math.sin(t * 0.009 + phase[0]) + amp[1] * Math.sin(t * 0.017 + phase[1]);
+    return H / 2 + amp[0] * Math.sin(t * 0.008 + phase[0]) + amp[1] * Math.sin(t * 0.015 + phase[1]);
   }
 
-  function reset() {
-    clearInterval(cdTimer);
+  function newWave() {
     off = 0;
-    elapsed = 0;
     phase = [Math.random() * Math.PI * 2, Math.random() * Math.PI * 2];
-    amp = [H * 0.22, H * 0.09];
-    dotY = center(DOT_X);
-    targetY = dotY;
-    state = 'ready';
+    amp = [H * 0.15, H * 0.05];
+  }
+
+  function toPrompt() {
+    clearInterval(cdTimer);
+    state = 'prompt';
+    newWave();
   }
 
   function start() {
+    newWave();
+    dotY = targetY = center(DOT_X);
     state = 'count';
     cdLeft = COUNTDOWN_S;
     cdTimer = setInterval(() => {
@@ -721,23 +726,96 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     }, 1000);
   }
 
-  let lastT = performance.now();
+  function showBanner(text, color) {
+    banner = { text, color, until: performance.now() + BANNER_MS };
+  }
+
   function update() {
     const now = performance.now();
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
+
     if (state === 'count' || state === 'play') {
       dotY += (targetY - dotY) * (1 - Math.pow(0.65, dt * 60));
       dotY = Math.max(0, Math.min(H, dotY));
     }
-    if (state !== 'play') return;
-    off += SPEED * dt;
-    elapsed = performance.now() - startAt;
-    if (Math.abs(dotY - center(DOT_X)) > THICK / 2 - DOT_R) {
-      state = 'fail';
-    } else if (elapsed >= DURATION_MS) {
-      state = 'win';
+    if (state === 'play') {
+      off += SPEED * dt;
+      if (Math.abs(dotY - center(DOT_X)) > THICK / 2 - DOT_R) {
+        state = 'failhold';
+        failAt = now;
+      } else if (now - startAt >= DURATION_MS) {
+        toPrompt();
+        showBanner('Safe opened.', '#2e9e6a');
+      }
+    } else if (state === 'failhold' && now - failAt > FAIL_HOLD_MS) {
+      toPrompt();
+      showBanner('Failed to break the safe.', '#c0392b');
     }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPrompt() {
+    const bw = 150, bh = 34;
+    const bx = DOT_X + 20, by = H * 0.40;
+    // kotak "Break Safe"
+    roundRect(bx, by, bw, bh, 3);
+    ctx.fillStyle = 'rgba(8,30,34,0.85)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56,232,224,0.7)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // ikon gembok
+    const lx = bx + 18, ly = by + bh / 2;
+    ctx.fillStyle = '#38e8e0';
+    ctx.fillRect(lx - 6, ly - 2, 12, 9);
+    ctx.strokeStyle = '#38e8e0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(lx, ly - 3, 4, Math.PI, 0);
+    ctx.stroke();
+    // teks
+    ctx.fillStyle = '#eceef2';
+    ctx.font = 'bold 13px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Break Safe', lx + 16, ly + 5);
+    // garis ke titik kecil
+    const cx = bx + bw / 2;
+    ctx.strokeStyle = 'rgba(56,232,224,0.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, by + bh);
+    ctx.lineTo(cx, by + bh + 38);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, by + bh + 44, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#38e8e0';
+    ctx.beginPath();
+    ctx.arc(cx, by + bh + 44, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBanner() {
+    if (!banner || performance.now() > banner.until) return;
+    ctx.font = 'bold 13px system-ui, sans-serif';
+    const tw = ctx.measureText(banner.text).width;
+    const w = tw + 24, h = 28, x = W - w - 16, y = 16;
+    roundRect(x, y, w, h, 3);
+    ctx.fillStyle = banner.color;
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'left';
+    ctx.fillText(banner.text, x + 12, y + 18);
   }
 
   function draw() {
@@ -747,69 +825,41 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    // jalur
-    ctx.beginPath();
-    for (let x = 0; x <= W; x += 8) ctx.lineTo(x, center(x) - THICK / 2);
-    for (let x = W; x >= 0; x -= 8) ctx.lineTo(x, center(x) + THICK / 2);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(20,110,120,0.45)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(111,214,196,0.25)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    if (state === 'count' || state === 'play' || state === 'failhold') {
+      // jalur gelombang tembus pandang
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 8) ctx.lineTo(x, center(x) - THICK / 2);
+      for (let x = W; x >= 0; x -= 8) ctx.lineTo(x, center(x) + THICK / 2);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(14,90,100,0.5)';
+      ctx.fill();
+    }
 
-    // titik
-    const failed = state === 'fail';
-    ctx.save();
-    ctx.shadowColor = failed ? '#ff4d4d' : '#38e8e0';
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = failed ? '#ff4d4d' : '#38e8e0';
-    ctx.beginPath();
-    ctx.arc(DOT_X, dotY, DOT_R, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // hitung mundur
     if (state === 'count') {
+      ctx.save();
+      ctx.shadowColor = '#38e8e0';
+      ctx.shadowBlur = 18;
       ctx.fillStyle = '#38e8e0';
-      ctx.font = 'bold 96px "Barlow Condensed", system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(cdLeft, DOT_X + 30, dotY + 34);
+      ctx.font = 'bold 72px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(cdLeft, DOT_X + 10, center(DOT_X) + 26);
+      ctx.restore();
     }
 
-    // progres
-    if (state === 'play' || state === 'win' || state === 'fail') {
-      const p = Math.min(1, elapsed / DURATION_MS);
-      ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fillRect(0, H - 6, W, 6);
+    if (state === 'play' || state === 'failhold') {
+      const failed = state === 'failhold';
+      ctx.save();
+      ctx.shadowColor = failed ? '#ff4d4d' : '#38e8e0';
+      ctx.shadowBlur = 16;
       ctx.fillStyle = failed ? '#ff4d4d' : '#38e8e0';
-      ctx.fillRect(0, H - 6, W * p, 6);
+      ctx.beginPath();
+      ctx.arc(DOT_X, dotY, DOT_R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
-    // pesan
-    ctx.textAlign = 'center';
-    if (state === 'ready') {
-      ctx.fillStyle = '#eceef2';
-      ctx.font = 'bold 22px system-ui, sans-serif';
-      ctx.fillText('Klik untuk mulai', W / 2, 60);
-      ctx.fillStyle = '#a6afbb';
-      ctx.font = '15px system-ui, sans-serif';
-      ctx.fillText('Jaga titik tetap di dalam jalur pakai mouse', W / 2, 86);
-    } else if (state === 'fail') {
-      ctx.fillStyle = '#ff4d4d';
-      ctx.font = 'bold 26px system-ui, sans-serif';
-      ctx.fillText('Failed to break the safe.', W / 2, 60);
-      ctx.fillStyle = '#a6afbb';
-      ctx.font = '15px system-ui, sans-serif';
-      ctx.fillText('Klik untuk coba lagi', W / 2, 86);
-    } else if (state === 'win') {
-      ctx.fillStyle = '#7fd8a4';
-      ctx.font = 'bold 26px system-ui, sans-serif';
-      ctx.fillText('Safe opened!', W / 2, 60);
-      ctx.fillStyle = '#a6afbb';
-      ctx.font = '15px system-ui, sans-serif';
-      ctx.fillText('Klik untuk main lagi', W / 2, 86);
-    }
+    if (state === 'prompt') drawPrompt();
+    drawBanner();
   }
 
   function loop() {
@@ -822,18 +872,17 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     const rect = canvas.getBoundingClientRect();
     targetY = (clientY - rect.top) * (H / rect.height);
   }
-  function onPress() {
-    if (state === 'ready') start();
-    else if (state === 'fail' || state === 'win') { reset(); start(); }
-  }
 
   canvas.addEventListener('mousemove', e => setTarget(e.clientY));
-  canvas.addEventListener('mousedown', e => { setTarget(e.clientY); onPress(); });
-  canvas.addEventListener('touchstart', e => { e.preventDefault(); setTarget(e.touches[0].clientY); onPress(); }, { passive: false });
+  canvas.addEventListener('mousedown', e => { if (state === 'prompt') start(); setTarget(e.clientY); });
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); if (state === 'prompt') start(); setTarget(e.touches[0].clientY); }, { passive: false });
   canvas.addEventListener('touchmove', e => { e.preventDefault(); setTarget(e.touches[0].clientY); }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (currentGame === 'bs' && state === 'prompt' && (e.key === 'e' || e.key === 'E')) start();
+  });
 
-  RESTART.bs = reset;
-  reset();
+  RESTART.bs = toPrompt;
+  toPrompt();
   loop();
 })();
 </script>
