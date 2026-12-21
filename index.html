@@ -6,7 +6,7 @@
 <title>RRivera</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #06070a;
@@ -62,41 +62,32 @@
   .navbtn { appearance:none; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:var(--r-2); padding:.45rem .8rem; font:inherit; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; display:inline-flex; align-items:center; gap:.4rem; }
   .navbtn svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
-  /* ===== Color Memory ===== */
-  .shell { width:min(100% - 1.5rem,1220px); margin:0 auto; padding:1.25rem 0 2rem; }
-  .main { display:grid; grid-template-columns:minmax(240px,320px) minmax(0,1fr); gap:1rem; margin-top:1rem; }
-  .sidebar, .stage { border:1px solid var(--border); border-radius:var(--r-3); background:linear-gradient(180deg,var(--surface) 0%,var(--ink-1) 100%); box-shadow:0 18px 40px -22px rgba(0,0,0,.9); }
-  .sidebar { padding:1.15rem; align-self:start; }
-  .sidebar h1 { margin:0; font-family:"Barlow Condensed",sans-serif; letter-spacing:-.01em; font-size:clamp(1.9rem,4vw,2.7rem); line-height:1.05; }
-  .sidebar p, .sidebar li, .status { color:var(--muted); line-height:1.5; }
-  .status { margin-top:.9rem; min-height:1.5rem; border-left:2px solid var(--accent-line); padding-left:.8rem; }
-  .controls { margin:1rem 0 0; padding:0; list-style:none; }
-  .controls li + li { margin-top:.45rem; }
-  .diff-row { margin-top:1rem; display:flex; align-items:center; gap:.6rem; }
-  .diff-row label { font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-  .diff-row select { appearance:none; background:var(--surface-2); color:var(--text); border:1px solid var(--border-strong); border-radius:var(--r-2); padding:.4rem .7rem; font:inherit; font-size:.85rem; cursor:pointer; }
-  .diff-row select:disabled { opacity:.45; cursor:not-allowed; }
-  .stage { min-height:620px; padding:1rem; display:flex; justify-content:center; align-items:center; overflow:hidden; }
-  .cc-panel { display:flex; flex-direction:column; align-items:center; gap:1rem; width:100%; padding:.5rem; }
-  .cc-top-bar { display:flex; justify-content:space-between; align-items:center; width:100%; max-width:480px; }
-  .cc-phase-label { font-family:"Barlow Condensed",sans-serif; font-size:1.9rem; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
-  .cc-round-label { font-size:.82rem; letter-spacing:.1em; color:var(--muted); }
-  .cc-timer-track { width:100%; max-width:480px; height:6px; background:rgba(255,255,255,.06); border:1px solid rgba(0,255,255,.1); overflow:hidden; }
-  .cc-timer-fill { height:100%; width:100%; background:linear-gradient(90deg,var(--success),var(--warning),var(--danger)); }
-  .cc-grid-wrapper { display:flex; justify-content:center; }
-  .cc-board { display:grid; gap:5px; width:min(480px,86vw); aspect-ratio:1; padding:10px; border:1px solid var(--border); background:rgba(0,0,0,.4); }
-  .cc-cell { border-radius:3px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.04); transition:120ms ease; }
-  .cc-cell.blue   { background:rgba(0,176,255,.55);  border-color:rgba(0,200,255,.35); }
-  .cc-cell.green  { background:rgba(90,220,70,.55);  border-color:rgba(90,220,70,.35); }
-  .cc-cell.yellow { background:rgba(255,220,55,.55); border-color:rgba(255,200,40,.35); }
-  .cc-answer-area { display:flex; flex-direction:column; align-items:center; gap:1.2rem; width:100%; max-width:480px; min-height:120px; justify-content:center; }
-  .cc-question { font-size:1rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text); text-align:center; line-height:1.5; }
-  .cc-input { background:transparent; border:none; border-bottom:2px solid var(--border-strong); color:var(--accent); font-family:"Barlow Condensed",sans-serif; font-size:2.6rem; text-align:center; width:120px; padding:.3rem; outline:none; transition:160ms ease; }
-  .cc-input:focus { border-color:var(--accent); box-shadow:0 4px 18px rgba(0,255,255,.12); }
-  .cc-input:disabled { opacity:.38; }
-  .shell-button { appearance:none; border:1px solid rgba(255,255,255,.9); border-radius:var(--r-2); background:linear-gradient(180deg,#f4f6f9 0%,#d9dfe6 100%); color:#0a0c10; padding:.7rem 1.15rem; font:inherit; font-size:.78rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 2px rgba(0,0,0,.55),0 10px 24px -14px rgba(0,0,0,.9); }
-  .shell-button:hover { transform:translateY(-1px); }
-  .cc-start-btn { margin-top:.4rem; }
+  /* ===== Color Memory: 1:1 panel video (warna diukur dari piksel video) ===== */
+  #game-cc { min-height:calc(100vh - 60px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:2rem 1rem; }
+  .cm-panel { width:440px; max-width:94vw; display:flex; flex-direction:column; align-items:center; padding:24px 27px 22px; background:#000b0f; border:1px solid #3e6662; box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 30px 70px -20px rgba(0,0,0,.95); font-family:"Oswald","Barlow Condensed",sans-serif; color:#f0fbfc; }
+  .cm-title { font-weight:500; font-size:17px; letter-spacing:.02em; line-height:1; text-transform:uppercase; color:#f0fbfc; }
+  .cm-box { width:333px; max-width:100%; aspect-ratio:1; margin-top:14px; display:flex; align-items:center; justify-content:center; background:#000b0a; }
+  .cm-grid { display:grid; width:86%; aspect-ratio:1; gap:5px; }
+  .cm-grid.g12 { gap:4px; }
+  .cm-grid.g6 { gap:7px; }
+  .cm-cell { background:#031416; border-radius:2px; }
+  .cm-cell.yellow { background:#31460a; box-shadow:inset 0 0 0 1.5px #a9c04a; }
+  .cm-cell.green  { background:#012313; box-shadow:inset 0 0 0 1.5px #3f6e55; }
+  .cm-cell.blue   { background:#0e3040; box-shadow:inset 0 0 0 1.5px #24434e; }
+  .cm-msg { font-weight:500; font-size:17px; letter-spacing:.02em; color:#f0fbfc; text-transform:uppercase; }
+  .cm-input { width:100%; height:66px; margin:62px 0 6px; border-radius:11px; background:#000b0b; border:1px solid #0f2a27; color:#e8f3f4; text-align:center; font-family:inherit; font-weight:400; font-size:21px; letter-spacing:.01em; outline:none; caret-color:#e8f3f4; }
+  .cm-input::placeholder { color:#86a5aa; text-transform:uppercase; }
+  .cm-round { margin-top:34px; font-weight:500; font-size:16px; letter-spacing:.04em; color:#ced9da; min-height:1.2em; }
+  .cm-bar { width:100%; height:10px; margin-top:24px; border-radius:6px; background:#162c32; overflow:hidden; }
+  .cm-fill { height:100%; width:100%; border-radius:6px; background:#98f033; }
+  #game-cc[data-phase="answer"] .cm-panel { padding-top:57px; }
+  #game-cc[data-phase="answer"] .cm-round { margin-top:58px; }
+  #game-cc[data-phase="answer"] .cm-bar { margin-top:52px; }
+  .cm-controls { display:flex; gap:10px; align-items:center; font-family:"Barlow Condensed",sans-serif; }
+  .cm-controls select { appearance:none; background:#000b0f; color:#ced9da; border:1px solid #1d3a3e; border-radius:6px; padding:.45rem .9rem; font:inherit; font-size:.95rem; letter-spacing:.04em; cursor:pointer; }
+  .cm-controls select:disabled { opacity:.4; }
+  .cm-start { appearance:none; border:1px solid #3e6662; background:#000b0f; color:#f0fbfc; border-radius:6px; padding:.45rem 1.3rem; font:inherit; font-weight:700; font-size:.95rem; letter-spacing:.08em; cursor:pointer; }
+  .cm-start:hover { border-color:#98f033; }
 
   /* ===== Minesweeper (tampilan beda: kotak tajam, HUD amber) ===== */
   #game-ms .ms-wrap { display:flex; justify-content:center; padding:2rem 1rem; }
@@ -145,46 +136,23 @@
   </header>
 
   <!-- ===== Color Memory ===== -->
-  <div class="shell" id="game-cc">
-    <main class="main">
-      <aside class="sidebar">
-        <h1>Color Grid Count</h1>
-        <p>Count and memorize the colored tiles, then type the correct number before time runs out.</p>
-        <div id="shellStatus" class="status">Press Start to begin.</div>
-        <ul class="controls">
-          <li>Watch the grid carefully while it shows</li>
-          <li>Type the count of the asked color</li>
-          <li>Press Enter to submit your answer</li>
-          <li>7 rounds per game</li>
-        </ul>
-        <div class="diff-row">
-          <label for="ccDiff">Difficulty</label>
-          <select id="ccDiff">
-            <option value="easy">Easy</option>
-            <option value="medium" selected>Medium</option>
-            <option value="hard">Hard</option>
-            <option value="random">Random</option>
-          </select>
-        </div>
-      </aside>
-      <section class="stage">
-        <div class="cc-panel">
-          <div class="cc-top-bar">
-            <div class="cc-phase-label" id="ccTitle">READY</div>
-            <div class="cc-round-label" id="ccRound">0 / 7</div>
-          </div>
-          <div class="cc-timer-track"><div class="cc-timer-fill" id="ccTimerBar"></div></div>
-          <div class="cc-grid-wrapper" id="ccGridWrapper">
-            <div id="colorBoard" class="cc-board"></div>
-          </div>
-          <div class="cc-answer-area" id="ccAnswerWrapper" style="display:none;">
-            <div class="cc-question" id="ccQuestion"></div>
-            <input type="text" id="ccInput" class="cc-input" inputmode="numeric" autocomplete="off" placeholder="?" disabled>
-          </div>
-          <button id="ccStartBtn" class="shell-button cc-start-btn" type="button">START</button>
-        </div>
-      </section>
-    </main>
+  <div id="game-cc" data-phase="idle">
+    <div class="cm-panel">
+      <div class="cm-title" id="cmTitle">COLOR MEMORY</div>
+      <div class="cm-box" id="cmBox"><div class="cm-grid" id="cmGrid"></div><div class="cm-msg" id="cmMsg">PRESS START</div></div>
+      <input type="text" id="cmInput" class="cm-input" inputmode="numeric" autocomplete="off" hidden>
+      <div class="cm-round" id="cmRound"></div>
+      <div class="cm-bar"><div class="cm-fill" id="cmFill"></div></div>
+    </div>
+    <div class="cm-controls">
+      <select id="cmDiff" aria-label="Difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+        <option value="random">Random</option>
+      </select>
+      <button id="cmStart" class="cm-start" type="button">START</button>
+    </div>
   </div>
 
   <!-- ===== Minesweeper ===== -->
@@ -228,203 +196,162 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   if (RESTART[currentGame]) RESTART[currentGame]();
 });
 
-// ===== Color Memory =====
+// ===== Color Memory: GET READY -> REMEMBER -> ANSWER; salah / waktu habis = FAILED =====
 (function () {
-  const CC_ROUNDS   = 7;
-  const CC_PRACTICE = true;   // true: jawaban tampil di console (latihan)
-  const COUNTDOWN_S = 3;
+  const ROUNDS      = 7;
+  const PRACTICE    = true;   // true: jawaban tampil di console (latihan)
+  const READY_MS    = 3000;   // lama GET READY
+  const FEEDBACK_MS = 600;    // jeda setelah jawaban benar
 
   const COLOR_LIST = [
-    { name: 'BLUE',   cls: 'blue'   },
-    { name: 'GREEN',  cls: 'green'  },
     { name: 'YELLOW', cls: 'yellow' },
+    { name: 'GREEN',  cls: 'green'  },
+    { name: 'BLUE',   cls: 'blue'   },
   ];
 
   const DIFFICULTY = {
     easy:   { grid: 6,  colors: 2, min: 3, max: 5,  showMs: 5000, answerMs: 7000 },
-    medium: { grid: 8,  colors: 3, min: 6, max: 9,  showMs: 4000, answerMs: 5000 },
-    hard:   { grid: 12, colors: 3, min: 6, max: 10, showMs: 3000, answerMs: 4000 },
+    medium: { grid: 10, colors: 3, min: 6, max: 9,  showMs: 4000, answerMs: 5000 },
+    hard:   { grid: 12, colors: 3, min: 6, max: 10, showMs: 4000, answerMs: 5000 },
   };
 
-  let cfg = DIFFICULTY.medium;
-  let round = 1, score = 0, cells = [], targetColor = null, correctAnswer = 0;
-  let answerTimer = null, phaseTimer = null;
-
   const $ = id => document.getElementById(id);
-  const titleEl = $('ccTitle'), roundEl = $('ccRound'), boardEl = $('colorBoard');
-  const questionEl = $('ccQuestion'), inputEl = $('ccInput'), timerBar = $('ccTimerBar');
-  const gridWrap = $('ccGridWrapper'), answerWrap = $('ccAnswerWrapper');
-  const startBtn = $('ccStartBtn'), statusEl = $('shellStatus');
-  const diffSel = $('ccDiff');
+  const root = $('game-cc'), titleEl = $('cmTitle'), boxEl = $('cmBox'), gridEl = $('cmGrid');
+  const msgEl = $('cmMsg'), inputEl = $('cmInput'), roundEl = $('cmRound'), fillEl = $('cmFill');
+  const diffSel = $('cmDiff'), startBtn = $('cmStart');
 
-  const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  let cfg, round, target, answer, timer = null;
+  const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 
-  function startTimerBar(ms) {
-    timerBar.style.transition = 'none';
-    timerBar.style.width = '100%';
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      timerBar.style.transition = `width ${ms}ms linear`;
-      timerBar.style.width = '0%';
-    }));
+  function bar(ms) {
+    fillEl.style.transition = 'none';
+    fillEl.style.width = '100%';
+    if (!ms) return;
+    void fillEl.offsetWidth;
+    fillEl.style.transition = `width ${ms}ms linear`;
+    fillEl.style.width = '0%';
   }
-  function clearTimers() { clearTimeout(answerTimer); clearTimeout(phaseTimer); }
+  function freezeBar() {
+    const w = getComputedStyle(fillEl).width;
+    fillEl.style.transition = 'none';
+    fillEl.style.width = w;
+  }
+  // mode: 'msg' (teks di kotak), 'grid', 'input'
+  function view(mode, phase) {
+    root.dataset.phase = phase;
+    boxEl.hidden = mode === 'input';
+    gridEl.hidden = mode !== 'grid';
+    msgEl.hidden = mode !== 'msg';
+    inputEl.hidden = mode !== 'input';
+  }
 
-  function pickLevel() {
+  function start() {
+    clearTimeout(timer);
     const sel = diffSel.value;
-    if (sel !== 'random') return sel;
     const keys = Object.keys(DIFFICULTY);
-    return keys[rnd(0, keys.length - 1)];
-  }
-
-  function startGame() {
-    clearTimers();
-    const level = pickLevel();
-    cfg = DIFFICULTY[level];
-    round = 1; score = 0;
+    cfg = DIFFICULTY[sel === 'random' ? keys[rnd(0, keys.length - 1)] : sel];
+    round = 1;
     diffSel.disabled = true;
-    startBtn.style.display = 'none';
-    statusEl.textContent = `Level: ${level.toUpperCase()}`;
-    countdown(COUNTDOWN_S);
+    startBtn.hidden = true;
+    titleEl.textContent = 'GET READY';
+    msgEl.textContent = '';
+    roundEl.textContent = `${round} / ${ROUNDS}`;
+    view('msg', 'ready');
+    bar(READY_MS);
+    timer = setTimeout(remember, READY_MS);
   }
 
-  function countdown(n) {
-    gridWrap.style.display = 'flex';
-    answerWrap.style.display = 'none';
-    boardEl.innerHTML = '';
-    roundEl.textContent = `0 / ${CC_ROUNDS}`;
-    if (n > 0) {
-      titleEl.textContent = `GET READY: ${n}`;
-      phaseTimer = setTimeout(() => countdown(n - 1), 1000);
-    } else {
-      nextRound();
-    }
-  }
-
-  function nextRound() {
-    clearTimers();
-    if (round > CC_ROUNDS) { finishGame(); return; }
-    titleEl.textContent = 'REMEMBER';
-    roundEl.textContent = `${round} / ${CC_ROUNDS}`;
-    gridWrap.style.display = 'flex';
-    answerWrap.style.display = 'none';
-    inputEl.disabled = true;
-    inputEl.value = '';
-    generateBoard();
-    if (CC_PRACTICE) console.log(`[latihan] ronde ${round}: ${targetColor.name} = ${correctAnswer}`);
-    drawBoard();
-    startTimerBar(cfg.showMs);
-    phaseTimer = setTimeout(answerPhase, cfg.showMs);
-  }
-
-  function generateBoard() {
+  function remember() {
     const total = cfg.grid * cfg.grid;
     const pal = COLOR_LIST.slice(0, cfg.colors);
-    cells = Array.from({ length: total }, () => ({ color: null }));
-    const counts = pal.map(() => rnd(cfg.min, cfg.max));
-    pal.forEach((color, i) => {
-      let placed = 0;
-      while (placed < counts[i]) {
-        const idx = rnd(0, total - 1);
-        if (!cells[idx].color) { cells[idx].color = color; placed++; }
+    const cells = new Array(total).fill(null);
+    pal.forEach(color => {
+      let n = rnd(cfg.min, cfg.max);
+      while (n > 0) {
+        const i = rnd(0, total - 1);
+        if (!cells[i]) { cells[i] = color; n--; }
       }
     });
-    targetColor = pal[rnd(0, pal.length - 1)];
-    correctAnswer = cells.filter(c => c.color && c.color.name === targetColor.name).length;
-  }
+    target = pal[rnd(0, pal.length - 1)];
+    answer = cells.filter(c => c === target).length;
+    if (PRACTICE) console.log(`[latihan] ronde ${round}: ${target.name} = ${answer}`);
 
-  function drawBoard() {
-    boardEl.innerHTML = '';
-    boardEl.style.gridTemplateColumns = `repeat(${cfg.grid}, 1fr)`;
-    boardEl.style.gridTemplateRows = `repeat(${cfg.grid}, 1fr)`;
-    cells.forEach(cell => {
+    gridEl.className = 'cm-grid' + (cfg.grid >= 12 ? ' g12' : cfg.grid <= 6 ? ' g6' : '');
+    gridEl.style.gridTemplateColumns = `repeat(${cfg.grid}, 1fr)`;
+    gridEl.innerHTML = '';
+    cells.forEach(c => {
       const d = document.createElement('div');
-      d.className = 'cc-cell' + (cell.color ? ' ' + cell.color.cls : '');
-      boardEl.appendChild(d);
+      d.className = 'cm-cell' + (c ? ' ' + c.cls : '');
+      gridEl.appendChild(d);
     });
+    titleEl.textContent = 'REMEMBER';
+    roundEl.textContent = `${round} / ${ROUNDS}`;
+    view('grid', 'remember');
+    bar(cfg.showMs);
+    timer = setTimeout(ask, cfg.showMs);
   }
 
-  function answerPhase() {
+  function ask() {
     titleEl.textContent = 'ANSWER';
-    gridWrap.style.display = 'none';
-    answerWrap.style.display = 'flex';
-    questionEl.textContent = `HOW MANY ${targetColor.name} TILES WERE THERE?`;
-    inputEl.disabled = false;
     inputEl.value = '';
-    inputEl.readOnly = true;      // harus diklik dulu sebelum bisa mengetik
-    inputEl.placeholder = 'klik';
-    startTimerBar(cfg.answerMs);
-    answerTimer = setTimeout(() => {
-      questionEl.textContent = `FAILED — THE ANSWER WAS ${correctAnswer}`;
-      inputEl.disabled = true;
-      round++;
-      phaseTimer = setTimeout(nextRound, 1600);
-    }, cfg.answerMs);
+    inputEl.placeholder = `HOW MANY ${target.name} TILES WERE THERE?`;
+    inputEl.readOnly = true;   // harus diklik dulu baru bisa mengetik
+    inputEl.disabled = false;
+    view('input', 'answer');
+    bar(cfg.answerMs);
+    timer = setTimeout(fail, cfg.answerMs);
   }
+
+  function finish(text) {
+    clearTimeout(timer);
+    freezeBar();
+    inputEl.disabled = true;
+    inputEl.blur();
+    titleEl.textContent = text;
+    msgEl.textContent = '';
+    view('msg', 'end');
+    startBtn.textContent = 'TRY AGAIN';
+    startBtn.hidden = false;
+    diffSel.disabled = false;
+  }
+  const fail = () => {
+    if (PRACTICE) console.log(`[latihan] jawaban benar: ${answer}`);
+    finish('FAILED');
+  };
 
   inputEl.addEventListener('click', () => {
     if (inputEl.disabled || !inputEl.readOnly) return;
     inputEl.readOnly = false;
-    inputEl.placeholder = '?';
     inputEl.focus();
   });
-
   inputEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !inputEl.disabled) {
-      const v = parseInt(inputEl.value.trim(), 10);
-      if (!isNaN(v)) submitAnswer(v);
-    }
+    if (e.key !== 'Enter' || inputEl.readOnly || inputEl.disabled) return;
+    const v = parseInt(inputEl.value.trim(), 10);
+    if (isNaN(v)) return;
+    clearTimeout(timer);
+    if (v !== answer) { fail(); return; }
+    if (round >= ROUNDS) { finish('SUCCESS'); return; }
+    inputEl.disabled = true;
+    freezeBar();
+    round++;
+    timer = setTimeout(remember, FEEDBACK_MS);
   });
 
-  function submitAnswer(v) {
-    clearTimers();
-    inputEl.disabled = true;
-    if (v === correctAnswer) {
-      score++;
-      questionEl.textContent = 'CORRECT!';
-    } else {
-      questionEl.textContent = `WRONG — THE ANSWER WAS ${correctAnswer}`;
-    }
-    round++;
-    phaseTimer = setTimeout(nextRound, 1500);
-  }
-
-  function finishGame() {
-    clearTimers();
-    titleEl.textContent = 'DONE';
-    roundEl.textContent = 'COMPLETE';
-    gridWrap.style.display = 'none';
-    answerWrap.style.display = 'flex';
-    questionEl.textContent = `FINAL SCORE: ${score} / ${CC_ROUNDS}`;
-    inputEl.disabled = true;
-    inputEl.style.display = 'none';
-    timerBar.style.transition = 'none';
-    timerBar.style.width = '0%';
-    statusEl.textContent = `You scored ${score} out of ${CC_ROUNDS}. Press Start to play again.`;
-    startBtn.textContent = 'PLAY AGAIN';
-    startBtn.style.display = '';
-    diffSel.disabled = false;
-  }
-
-  function resetUI() {
-    clearTimers();
-    titleEl.textContent = 'READY';
-    roundEl.textContent = `0 / ${CC_ROUNDS}`;
-    boardEl.innerHTML = '';
-    answerWrap.style.display = 'none';
-    gridWrap.style.display = 'flex';
-    timerBar.style.transition = 'none';
-    timerBar.style.width = '100%';
+  function reset() {
+    clearTimeout(timer);
+    titleEl.textContent = 'COLOR MEMORY';
+    msgEl.textContent = 'PRESS START';
+    roundEl.textContent = `0 / ${ROUNDS}`;
+    view('msg', 'idle');
+    bar(0);
     startBtn.textContent = 'START';
-    startBtn.style.display = '';
-    inputEl.style.display = '';
-    inputEl.disabled = true;
-    inputEl.value = '';
+    startBtn.hidden = false;
     diffSel.disabled = false;
-    statusEl.textContent = 'Press Start to begin.';
   }
 
-  startBtn.addEventListener('click', startGame);
-  RESTART.cc = resetUI;
+  startBtn.addEventListener('click', start);
+  RESTART.cc = reset;
+  reset();
 })();
 
 // ===== Minesweeper =====
