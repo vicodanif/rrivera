@@ -6,7 +6,7 @@
 <title>RRivera</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Oswald:wght@400;500&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #06070a;
@@ -94,20 +94,45 @@
   .cm-start:hover { border-color:#98f033; }
 
   /* ===== Minesweeper (tampilan beda: kotak tajam, HUD amber) ===== */
-  #game-ms .ms-wrap { display:flex; justify-content:center; padding:2rem 1rem; }
-  #game-ms .panel { background:linear-gradient(180deg,#14110d 0%,#0a0908 100%); border:1px solid var(--border-strong); border-radius:4px; padding:18px; box-shadow:0 22px 50px -24px rgba(0,0,0,1); }
-  #game-ms .hud { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-family:"Consolas",monospace; font-size:1.3rem; color:var(--accent); background:#050403; border:1px solid #2a2118; padding:6px 10px; }
-  #game-ms .hud button { appearance:none; border:1px solid #3a2e22; background:#1d1712; color:var(--text); border-radius:2px; padding:6px 14px; font:inherit; font-size:.85rem; cursor:pointer; }
-  #game-ms .board { display:grid; grid-template-columns:repeat(12,36px); grid-template-rows:repeat(12,36px); gap:2px; background:#1b1510; padding:4px; }
-  #game-ms .cell { width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1rem; border-radius:2px; background:var(--hidden); cursor:pointer; user-select:none; box-shadow:inset 0 2px 0 rgba(255,255,255,.06), inset 0 -2px 0 rgba(0,0,0,.4); }
-  #game-ms .cell.revealed { background:var(--revealed); box-shadow:none; cursor:default; }
-  #game-ms .cell.flag::after { content:"⚑"; color:var(--flag); }
-  #game-ms .cell.mine { background:var(--mine); }
-  #game-ms .cell.mine::after { content:"✹"; color:#111; }
-  #game-ms .n1 { color:#5ab0ff; } #game-ms .n2 { color:#7fd8a4; } #game-ms .n3 { color:#e8837d; }
-  #game-ms .n4 { color:#b08cff; } #game-ms .n5 { color:#e7c06b; } #game-ms .n6 { color:#6fd6c4; }
-  #game-ms .n7 { color:#eceef2; } #game-ms .n8 { color:#a6afbb; }
-  #game-ms .msg { text-align:center; min-height:1.4em; margin-top:12px; color:var(--muted); }
+  /* ===== Minesweeper: tampilan DEFUSE BOMB (warna diukur dari screenshot) ===== */
+  #game-ms { --k:min(calc((100vh - 80px) / 920), calc(94vw / 739)); min-height:calc(100vh - 56px); display:flex; align-items:center; justify-content:center; padding:10px; }
+  #game-ms .db { position:relative; width:calc(var(--k)*739); padding:calc(var(--k)*34) calc(var(--k)*45) calc(var(--k)*26); box-sizing:border-box; background:linear-gradient(180deg,#05292b 0%,#011716 18%,#001313 100%); border:1px solid #286766; box-shadow:0 0 calc(var(--k)*30) rgba(40,180,170,.12), 0 30px 70px -20px rgba(0,0,0,.95); font-family:"Montserrat","Barlow Condensed",sans-serif; color:#fff; user-select:none; }
+  #game-ms .db-corner { position:absolute; width:calc(var(--k)*16); height:calc(var(--k)*16); border:0 solid #78f6e2; }
+  #game-ms .db-corner.tl { left:calc(var(--k)*18); top:calc(var(--k)*13); border-left-width:2px; border-bottom-width:2px; }
+  #game-ms .db-corner.br { right:calc(var(--k)*18); bottom:calc(var(--k)*13); border-right-width:2px; border-top-width:2px; }
+  #game-ms .db-sub { text-align:center; font-size:calc(var(--k)*7.5); font-weight:600; letter-spacing:.32em; color:#476d6e; }
+  #game-ms .db-title { text-align:center; margin-top:calc(var(--k)*6); font-size:calc(var(--k)*48); font-weight:800; letter-spacing:.11em; line-height:1; color:#fff; text-shadow:0 0 calc(var(--k)*14) rgba(255,255,255,.15); }
+  #game-ms .db-fuse { position:relative; height:calc(var(--k)*4); margin-top:calc(var(--k)*20); background:repeating-linear-gradient(90deg,#1b383a 0 calc(var(--k)*3),transparent calc(var(--k)*3) calc(var(--k)*5)); }
+  #game-ms .db-fuse-fill { position:absolute; left:0; top:0; bottom:0; width:100%; background:linear-gradient(90deg,#2a8f88,#62c6ba); box-shadow:0 0 calc(var(--k)*6) rgba(98,198,186,.6); transition:width 1s linear; }
+  #game-ms .db-fuse-fill::after { content:""; position:absolute; right:calc(var(--k)*-5); top:50%; width:calc(var(--k)*10); height:calc(var(--k)*10); transform:translateY(-50%); border-radius:50%; background:#e4ffff; box-shadow:0 0 calc(var(--k)*8) #7ff8f0, 0 0 calc(var(--k)*16) rgba(127,248,240,.6); }
+  #game-ms .db-row { display:flex; justify-content:space-between; align-items:center; }
+  #game-ms .db-label { font-size:calc(var(--k)*7.5); font-weight:600; letter-spacing:.28em; color:#466365; }
+  #game-ms .db-time { font-size:calc(var(--k)*15); font-weight:700; letter-spacing:.04em; color:#9ef9f4; text-shadow:0 0 calc(var(--k)*8) rgba(158,249,244,.45); }
+  #game-ms .db-fuse-row { margin-top:calc(var(--k)*6); }
+  #game-ms .db-board { display:grid; grid-template-columns:repeat(12,1fr); margin-top:calc(var(--k)*20); border:1px solid #0e2524; background:#001210; }
+  #game-ms .cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; box-sizing:border-box; border:1px solid #0c1f1d; font-size:calc(var(--k)*25); font-weight:700; cursor:pointer; position:relative; }
+  #game-ms .cell.hid { background:#032428; border:calc(var(--k)*2) solid #001114; box-shadow:inset 0 0 0 1px #0b2629; }
+  #game-ms .cell.hid:hover { background:#06313a; }
+  #game-ms .cell.flag { background:#0e353d; border:calc(var(--k)*2) solid #001114; box-shadow:inset 0 0 0 1px #d8d26a; }
+  #game-ms .cell.flag::before { content:""; position:absolute; left:42%; top:34%; width:calc(var(--k)*2.5); height:32%; background:#fef636; }
+  #game-ms .cell.flag::after { content:""; position:absolute; left:calc(42% + var(--k)*2.5); top:34%; width:calc(var(--k)*9); height:calc(var(--k)*8); background:#fef636; box-shadow:0 0 calc(var(--k)*6) rgba(254,246,54,.4); }
+  #game-ms .cell.open { cursor:default; }
+  #game-ms .cell.mine { background:#2a0d10; box-shadow:inset 0 0 0 1px #ff5a50; color:#ff6b60; font-size:calc(var(--k)*22); }
+  #game-ms .cell.mine::after { content:"✹"; }
+  #game-ms .n1 { color:#96ffff; text-shadow:0 0 calc(var(--k)*8) rgba(110,240,240,.55); }
+  #game-ms .n2 { color:#8cf8b0; text-shadow:0 0 calc(var(--k)*8) rgba(100,230,150,.5); }
+  #game-ms .n3 { color:#f4ec74; text-shadow:0 0 calc(var(--k)*8) rgba(240,225,100,.5); }
+  #game-ms .n4 { color:#ffa25e; text-shadow:0 0 calc(var(--k)*8) rgba(255,150,80,.5); }
+  #game-ms .n5 { color:#ee7f74; text-shadow:0 0 calc(var(--k)*8) rgba(230,110,100,.5); }
+  #game-ms .n6 { color:#e27ad8; text-shadow:0 0 calc(var(--k)*8) rgba(220,110,210,.5); }
+  #game-ms .n7, #game-ms .n8 { color:#dfe8e8; }
+  #game-ms .db-stats { margin-top:calc(var(--k)*20); }
+  #game-ms .db-val { margin-left:calc(var(--k)*6); font-size:calc(var(--k)*10.5); font-weight:700; letter-spacing:.06em; color:#fff; }
+  #game-ms .db-line { height:1px; margin-top:calc(var(--k)*14); background:#173837; }
+  #game-ms .db-help { margin-top:calc(var(--k)*13); text-align:center; font-size:calc(var(--k)*7.5); font-weight:600; letter-spacing:.3em; color:#476d6e; }
+  #game-ms .db-help.win { color:#8cf8b0; }
+  #game-ms .db-help.lose { color:#ee7f74; }
+
 
   /* ===== Break Safe (tema cyan, jalur gelombang) ===== */
   body[data-theme="bs"] {
@@ -161,16 +186,19 @@
 
   <!-- ===== Minesweeper ===== -->
   <div id="game-ms" hidden>
-    <div class="ms-wrap">
-      <div class="panel">
-        <div class="hud">
-          <span id="mines">25</span>
-          <button id="restart" type="button">Restart</button>
-          <span id="timer">5:20</span>
-        </div>
-        <div class="board" id="board"></div>
-        <div class="msg" id="msg">Klik kiri buka, klik kanan tandai bendera.</div>
+    <div class="db" oncontextmenu="return false">
+      <span class="db-corner tl"></span><span class="db-corner br"></span>
+      <div class="db-sub">CLEAR EVERY SAFE CELL BEFORE THE FUSE BURNS OUT</div>
+      <div class="db-title">DEFUSE BOMB</div>
+      <div class="db-fuse"><div class="db-fuse-fill" id="fuse"></div></div>
+      <div class="db-row db-fuse-row"><span class="db-label">FUSE</span><span class="db-time" id="timer">5:20</span></div>
+      <div class="db-board" id="board"></div>
+      <div class="db-row db-stats">
+        <span><span class="db-label">CHARGES LEFT</span><span class="db-val" id="mines">25</span></span>
+        <span><span class="db-label">CLEARED</span><span class="db-val" id="cleared">0 / 119</span></span>
       </div>
+      <div class="db-line"></div>
+      <div class="db-help" id="msg">LEFT CLICK - CLEAR · RIGHT CLICK - MARK</div>
     </div>
   </div>
 
@@ -376,6 +404,15 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   const minesEl = document.getElementById('mines');
   const timerEl = document.getElementById('timer');
   const msgEl = document.getElementById('msg');
+  const fuseEl = document.getElementById('fuse');
+  const clearedEl = document.getElementById('cleared');
+  const SAFE = SIZE * SIZE - MINES;
+  const pad2 = n => String(Math.max(n, 0)).padStart(2, '0');
+  function say(text, cls) { msgEl.textContent = text; msgEl.className = 'db-help' + (cls ? ' ' + cls : ''); }
+  function fuse() {
+    timerEl.textContent = fmt(Math.max(seconds, 0));
+    fuseEl.style.width = (Math.max(seconds, 0) / TIME_LIMIT * 100) + '%';
+  }
 
   function inBounds(r, c) { return r >= 0 && r < SIZE && c >= 0 && c < SIZE; }
 
@@ -398,7 +435,10 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     clearInterval(timerId);
     timerId = null;
     seconds = TIME_LIMIT;
-    timerEl.textContent = fmt(seconds);
+    fuseEl.style.transition = 'none';
+    fuse();
+    void fuseEl.offsetWidth;
+    fuseEl.style.transition = '';
     grid = Array.from({ length: SIZE }, () =>
       Array.from({ length: SIZE }, () => ({ mine: false, adj: 0, revealed: false, flag: false }))
     );
@@ -406,8 +446,8 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     flagCount = 0;
     started = false;
     over = false;
-    msgEl.textContent = 'Klik kiri buka, klik kanan tandai bendera.';
-    minesEl.textContent = MINES;
+    say('LEFT CLICK - CLEAR · RIGHT CLICK - MARK');
+    minesEl.textContent = pad2(MINES);
     render();
   }
 
@@ -497,12 +537,12 @@ document.getElementById('globalRestart').addEventListener('click', () => {
   function startTimer() {
     timerId = setInterval(() => {
       seconds--;
-      timerEl.textContent = fmt(Math.max(seconds, 0));
+      fuse();
       if (seconds <= 0) {
         over = true;
         clearInterval(timerId);
         revealAllMines();
-        msgEl.textContent = 'Waktu habis! Tekan Restart.';
+        say('FUSE BURNED OUT - PRESS RESTART', 'lose');
         render();
       }
     }, 1000);
@@ -534,11 +574,11 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     if (revealedCount === SIZE * SIZE - MINES) {
       over = true;
       clearInterval(timerId);
-      msgEl.textContent = `Menang! Waktu ${fmt(TIME_LIMIT - seconds)}.`;
+      say(`BOMB DEFUSED - ${fmt(TIME_LIMIT - seconds)}`, 'win');
       for (let r = 0; r < SIZE; r++)
         for (let c = 0; c < SIZE; c++)
           if (grid[r][c].mine) grid[r][c].flag = true;
-      minesEl.textContent = 0;
+      minesEl.textContent = pad2(0);
       render();
     }
   }
@@ -556,7 +596,7 @@ document.getElementById('globalRestart').addEventListener('click', () => {
       over = true;
       clearInterval(timerId);
       revealAllMines();
-      msgEl.textContent = 'Kena bom! Tekan Restart.';
+      say('BOOM - PRESS RESTART', 'lose');
       render();
       return;
     }
@@ -571,19 +611,20 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     if (cell.revealed) return;
     cell.flag = !cell.flag;
     flagCount += cell.flag ? 1 : -1;
-    minesEl.textContent = MINES - flagCount;
+    minesEl.textContent = pad2(MINES - flagCount);
     render();
   }
 
   function render() {
     boardEl.innerHTML = '';
+    clearedEl.textContent = `${Math.min(revealedCount, SAFE)} / ${SAFE}`;
     for (let r = 0; r < SIZE; r++) {
       for (let c = 0; c < SIZE; c++) {
         const cell = grid[r][c];
         const d = document.createElement('div');
         d.className = 'cell';
         if (cell.revealed) {
-          d.classList.add('revealed');
+          d.classList.add('open');
           if (cell.mine) {
             d.classList.add('mine');
           } else if (cell.adj > 0) {
@@ -592,6 +633,8 @@ document.getElementById('globalRestart').addEventListener('click', () => {
           }
         } else if (cell.flag) {
           d.classList.add('flag');
+        } else {
+          d.classList.add('hid');
         }
         d.addEventListener('click', () => onLeft(r, c));
         d.addEventListener('contextmenu', e => { e.preventDefault(); onRight(r, c); });
@@ -600,7 +643,6 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     }
   }
 
-  document.getElementById('restart').addEventListener('click', init);
   RESTART.ms = init;
   init();
 })();
