@@ -95,7 +95,10 @@
 
   /* ===== Minesweeper (tampilan beda: kotak tajam, HUD amber) ===== */
   /* ===== Minesweeper: tampilan DEFUSE BOMB (warna diukur dari screenshot) ===== */
-  #game-ms { --k:min(calc((100vh - 80px) / 920), calc(94vw / 739)); min-height:calc(100vh - 56px); display:flex; align-items:center; justify-content:center; padding:10px; }
+  #game-ms { --k:min(calc((100vh - 120px) / 920), calc(94vw / 739)); min-height:calc(100vh - 56px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:10px; }
+  #game-ms .db-modes { display:flex; gap:8px; font-family:"Montserrat",sans-serif; }
+  #game-ms .db-modes button { appearance:none; background:#001313; color:#466365; border:1px solid #173837; padding:6px 14px; font:inherit; font-size:11px; font-weight:700; letter-spacing:.18em; cursor:pointer; }
+  #game-ms .db-modes button.on { color:#9ef9f4; border-color:#286766; box-shadow:0 0 10px rgba(98,198,186,.25); }
   #game-ms .db { position:relative; width:calc(var(--k)*739); padding:calc(var(--k)*34) calc(var(--k)*45) calc(var(--k)*26); box-sizing:border-box; background:linear-gradient(180deg,#05292b 0%,#011716 18%,#001313 100%); border:1px solid #286766; box-shadow:0 0 calc(var(--k)*30) rgba(40,180,170,.12), 0 30px 70px -20px rgba(0,0,0,.95); font-family:"Montserrat","Barlow Condensed",sans-serif; color:#fff; user-select:none; }
   #game-ms .db-corner { position:absolute; width:calc(var(--k)*16); height:calc(var(--k)*16); border:0 solid #78f6e2; }
   #game-ms .db-corner.tl { left:calc(var(--k)*18); top:calc(var(--k)*13); border-left-width:2px; border-bottom-width:2px; }
@@ -199,6 +202,10 @@
       </div>
       <div class="db-line"></div>
       <div class="db-help" id="msg">LEFT CLICK - CLEAR · RIGHT CLICK - MARK</div>
+    </div>
+    <div class="db-modes" id="msModes">
+      <button type="button" data-sec="320" class="on">5:20</button>
+      <button type="button" data-sec="80">1:20</button>
     </div>
   </div>
 
@@ -390,7 +397,7 @@ document.getElementById('globalRestart').addEventListener('click', () => {
 (function () {
   const SIZE = 12;
   const MINES = 25;
-  const TIME_LIMIT = 320; // 5 menit 20 detik, hitung mundur
+  let TIME_LIMIT = 320; // pilihan waktu: 5:20 (320) atau 1:20 (80), hitung mundur
 
   let grid = [];
   let revealedCount = 0;
@@ -643,6 +650,11 @@ document.getElementById('globalRestart').addEventListener('click', () => {
     }
   }
 
+  document.querySelectorAll('#msModes button').forEach(b => b.addEventListener('click', () => {
+    TIME_LIMIT = +b.dataset.sec;
+    document.querySelectorAll('#msModes button').forEach(x => x.classList.toggle('on', x === b));
+    init();
+  }));
   RESTART.ms = init;
   init();
 })();
